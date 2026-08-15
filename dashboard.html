@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dashboard Admin | Redirect Gateway</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg-elevated: #161f38;
+    --bg-input: #0f172a;
+    --border: #223052;
+    --border-focus: #6d8cff;
+    --text-primary: #e6ebf5;
+    --text-secondary: #93a1c2;
+    --accent: #6d8cff;
+    --accent-soft: rgba(109, 140, 255, 0.12);
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.12);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.12);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(109, 140, 255, 0.08), transparent 35%),
+      radial-gradient(circle at 90% 100%, rgba(52, 211, 153, 0.05), transparent 35%);
+    color: var(--text-primary);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(22, 31, 56, 0.5);
+    backdrop-filter: blur(6px);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .brand .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.15);
+  }
+
+  button.logout-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  button.logout-btn:hover {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 36px 24px 80px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .page-sub {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0 0 32px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 22px 24px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .panel-title {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+
+  .panel-count {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    background: var(--accent-soft);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  .panel-hint {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    margin: 0 0 14px;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 260px;
+    resize: vertical;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text-primary);
+    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    padding: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  textarea:focus {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(109, 140, 255, 0.15);
+  }
+
+  .action-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  button.save-btn {
+    background: var(--accent);
+    color: #0b1224;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+  }
+
+  button.save-btn:hover {
+    background: #8aa4ff;
+    transform: translateY(-1px);
+  }
+
+  button.save-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    transform: translate(-50%, 20px);
+    min-width: 260px;
+    max-width: 90vw;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 600;
+    box-shadow: 0 20px 45px -20px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .toast.success { border-color: rgba(52, 211, 153, 0.35); }
+  .toast.success .toast-dot { background: var(--success); }
+  .toast.error { border-color: rgba(248, 113, 113, 0.35); }
+  .toast.error .toast-dot { background: var(--danger); }
+
+  .toast-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .loading-overlay {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    padding: 40px 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="dot"></span> Redirect Gateway &mdash; Admin</div>
+    <button class="logout-btn" id="logoutBtn">Logout</button>
+  </header>
+
+  <main>
+    <h1 class="page-title">Panel Konfigurasi</h1>
+    <p class="page-sub">Kelola daftar domain dan nomor WhatsApp yang digunakan oleh sistem.</p>
+
+    <div id="loadingState" class="loading-overlay">Memuat konfigurasi...</div>
+
+    <div id="contentState" style="display:none;">
+      <div class="grid">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Daftar Domain</span>
+            <span class="panel-count" id="domainCount">0 entri</span>
+          </div>
+          <p class="panel-hint">Satu domain per baris, contoh: <code>contoh.com</code></p>
+          <textarea id="domainsTextarea" placeholder="contoh1.com&#10;contoh2.com&#10;contoh3.com"></textarea>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Daftar Nomor WhatsApp</span>
+            <span class="panel-count" id="whatsappCount">0 entri</span>
+          </div>
+          <p class="panel-hint">Satu nomor per baris, contoh: <code>6281234567890</code></p>
+          <textarea id="whatsappTextarea" placeholder="6281234567890&#10;6289876543210"></textarea>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="save-btn" id="saveBtn">Simpan Konfigurasi</button>
+        <span id="lastSavedInfo" style="font-size:12.5px;color:var(--text-secondary);"></span>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast">
+    <span class="toast-dot"></span>
+    <span id="toastMessage">Pesan</span>
+  </div>
+
+  <script>
+    (function () {
+      let adminToken = null;
+
+      try {
+        adminToken = localStorage.getItem("adminToken");
+      } catch (err) {
+        console.error("Gagal mengakses localStorage:", err);
+      }
+
+      if (!adminToken) {
+        window.location.href = "/login/index.html";
+        return;
+      }
+
+      const loadingState = document.getElementById("loadingState");
+      const contentState = document.getElementById("contentState");
+      const domainsTextarea = document.getElementById("domainsTextarea");
+      const whatsappTextarea = document.getElementById("whatsappTextarea");
+      const domainCount = document.getElementById("domainCount");
+      const whatsappCount = document.getElementById("whatsappCount");
+      const saveBtn = document.getElementById("saveBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const toast = document.getElementById("toast");
+      const toastMessage = document.getElementById("toastMessage");
+      const lastSavedInfo = document.getElementById("lastSavedInfo");
+
+      let toastTimer = null;
+      function showToast(message, type) {
+        toastMessage.textContent = message;
+        toast.className = "toast show " + (type === "error" ? "error" : "success");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 3200);
+      }
+
+      function linesToArray(text) {
+        return text
+          .split("\n")
+          .map(function (line) { return line.trim(); })
+          .filter(function (line) { return line.length > 0; });
+      }
+
+      function updateCounts() {
+        domainCount.textContent = linesToArray(domainsTextarea.value).length + " entri";
+        whatsappCount.textContent = linesToArray(whatsappTextarea.value).length + " entri";
+      }
+
+      async function loadConfig() {
+        try {
+          const response = await fetch("/api/get-config", {
+            method: "GET",
+            headers: { Authorization: "Bearer " + adminToken },
+          });
+
+          if (response.status === 401) {
+            try { localStorage.removeItem("adminToken"); } catch (e) {}
+            window.location.href = "/login/index.html";
+            return;
+          }
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (parseErr) {
+            throw new Error("Respons server tidak valid.");
+          }
+
+          if (!response.ok || !data || !data.success) {
+            throw new Error((data && data.message) || "Gagal memuat konfigurasi.");
+          }
+
+          const config = data.config || { domains: [], whatsapp: [] };
+          domainsTextarea.value = (config.domains || []).join("\n");
+          whatsappTextarea.value = (config.whatsapp || []).join("\n");
+          updateCounts();
+
+          loadingState.style.display = "none";
+          contentState.style.display = "block";
+        } catch (err) {
+          console.error("Load config error:", err);
+          loadingState.textContent = "Gagal memuat konfigurasi: " + err.message;
+        }
+      }
+
+      async function saveConfig() {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Menyimpan...";
+
+        try {
+          const payload = {
+            domains: linesToArray(domainsTextarea.value),
+            whatsapp: linesToArray(whatsappTextarea.value),
+          };
+
+          const response = await fetch("/api/update-config", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: "Bearer " + adminToken,
+            },
+            body: JSON.stringify(payload),
+          });
+
+          let data;
+          try {
+            data = await response.json();
+          } catch (parseErr) {
+            throw new Error("Respons server tidak valid.");
+          }
+
+          if (!response.ok || !data || !data.success) {
+            throw new Error((data && data.message) || "Gagal menyimpan konfigurasi.");
+          }
+
+          updateCounts();
+          const now = new Date();
+          lastSavedInfo.textContent = "Terakhir disimpan: " + now.toLocaleTimeString();
+          showToast("Konfigurasi berhasil disimpan.", "success");
+        } catch (err) {
+          console.error("Save config error:", err);
+          showToast("Gagal menyimpan: " + err.message, "error");
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Simpan Konfigurasi";
+        }
+      }
+
+      domainsTextarea.addEventListener("input", updateCounts);
+      whatsappTextarea.addEventListener("input", updateCounts);
+      saveBtn.addEventListener("click", saveConfig);
+
+      logoutBtn.addEventListener("click", function () {
+        try {
+          localStorage.removeItem("adminToken");
+        } catch (err) {
+          console.error("Gagal menghapus token:", err);
+        }
+        window.location.href = "/login/index.html";
+      });
+
+      loadConfig();
+    })();
+  </script>
+</body>
+</html>
