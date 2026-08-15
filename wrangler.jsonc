@@ -1,0 +1,22 @@
+{
+  "name": "nagapik",
+  "main": "_worker.js",
+  "compatibility_date": "2026-08-15",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Folder yang berisi file statis (index.html, login/index.html, dst)
+  // "./" berarti root repo, sama seperti tempat _worker.js berada
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS"
+  },
+
+  // Ganti "id" di bawah dengan KV Namespace ID asli dari:
+  // Dashboard > Workers & Pages > KV > (namespace kamu) > copy ID
+  "kv_namespaces": [
+    {
+      "binding": "REDIRECT_KV",
+      "id": "GANTI_DENGAN_KV_NAMESPACE_ID_ASLI"
+    }
+  ]
+}
